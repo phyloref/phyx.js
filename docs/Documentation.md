@@ -59,7 +59,7 @@ which refs may deploy. A run whose ref matches none of them is rejected in secon
 checks out. **Both of these have to exist**:
 
 - `master` (branch) — for `workflow_dispatch`, so a manual refresh runs from `master`.
-- `v*` (tag) — for `release: published`, where `github.ref` is `refs/tags/vX.Y.Z`. No *branch* rule
+- `v*` (tag) — for `release: published`, where `github.ref` is `refs/tags/vX.Y.Z`. No _branch_ rule
   can ever match a tag, so without this one the release path is silently dead while manual runs
   keep working. That is the state this repository was in.
 
@@ -103,11 +103,11 @@ The repository's Pages source is **GitHub Actions**, not a branch, so the site i
   branch and `/`, which GitHub fills in when "GitHub Actions" is chosen. **It is not inert.** On
   2026-09-16 a `PUT` that changed only the `source` set off one of GitHub's own
   `pages-build-deployment` runs within seconds, which Jekyll-built that `source` and deployed it
-  *over* the artifact while `build_type` stayed `workflow` and the settings still looked correct.
+  _over_ the artifact while `build_type` stayed `workflow` and the settings still looked correct.
   The site served `README.md` and `/phyx.js/phyxwrapper/` 404'd; `gh workflow run docs.yml` put it
   back. As with the environment policy above, assume any write to the Pages settings can do this.
 
-  To spot it, look for *any* run in `gh run list --workflow=pages-build-deployment` newer than the
+  To spot it, look for _any_ run in `gh run list --workflow=pages-build-deployment` newer than the
   last `docs.yml` deploy: under the Actions source nothing else starts one. Don't go by the run's
   event — it reads `dynamic` for every `pages-build-deployment` run, including the ones pushes
   used to trigger under the old branch source.
@@ -168,7 +168,7 @@ run `npm run docs` first to include them. When `site/` does exist they check it 
 build left over from before your change passes them: rebuild after touching a doc comment, or a
 duplicate id that CI will catch sails through locally. In CI they fail rather than skip, so the build step in
 `tests.yml` cannot go missing without the test run saying so — which is also why that step now runs
-*before* `npm test` rather than after it.
+_before_ `npm test` rather than after it.
 
 What this deliberately does not cover is external URLs, and whether the site is actually up.
 `.github/workflows/site-canary.yml` handles the second: it fetches the site and the published
@@ -193,9 +193,9 @@ locally to check them, and dispatch it once for real after merging.
 ## Gotchas
 
 Most of these are silent — the build still succeeds, the page just comes out wrong. The ones marked
-*(enforced)* now fail a test:
+_(enforced)_ now fail a test:
 
-- **jsdoc exits 0 when it finds no input.** *(enforced)* If `source` matches nothing it prints "There are no
+- **jsdoc exits 0 when it finds no input.** _(enforced)_ If `source` matches nothing it prints "There are no
   input files to process" and stops — without emptying `site/`, so a stale build sits there looking
   like a fresh one. `source.include` names a directory, which needs `opts.recurse`; drop that and
   the whole site quietly stops being rebuilt. The CI step checks a page exists, not just that the
@@ -206,14 +206,14 @@ Most of these are silent — the build still succeeds, the page just comes out w
   document is where someone new to the library should start, and that should stay the only one:
   once a second class has a number, every new class needs one, and a forgotten one lands wherever
   the tool decides.
-- **A class without `@category` disappears from the sidebar.** *(enforced)* `sectionOrder` lists our categories
+- **A class without `@category` disappears from the sidebar.** _(enforced)_ `sectionOrder` lists our categories
   (Wrappers, Matchers, Utilities) instead of `Classes`, so an uncategorised class is published but
   unreachable from the navigation. `strict` does not catch this.
-- **A class's doc comment must sit immediately above the class**, below the imports. *(enforced)* A file-header
+- **A class's doc comment must sit immediately above the class**, below the imports. _(enforced)_ A file-header
   comment above the imports is close enough for jsdoc to give the class a page but not to treat the
   comment as the class's own, so tags on it (like `@category`) never reach the class. Both
   `CitationWrapper` and `PhylogenyWrapper` were broken this way.
-- **A member is published only if a `/**` comment sits directly above it.** *(enforced)* A `//`
+- **A member is published only if a `/**` comment sits directly above it.** _(enforced)_ A `//`
   block inside the method body and a `/* */` block above it both read as documentation and are
   both ignored, and `strict` says nothing: the member is simply absent from the page. So is one
   whose comment opens with `/***` or is the empty `/**/`. jsdoc reads only the block comment
@@ -228,18 +228,18 @@ Most of these are silent — the build still succeeds, the page just comes out w
   the description, so put the enumeration there and have the tag refer to it.
 - **Don't put `/** */` on a top-level `require`.** jsdoc attaches a doc comment to the next code
   construct, so it documents the import as a global. Use `//` for notes about imports.
-- **Document the getter, `@private` the setter.** *(enforced)* jsdoc has no notion of accessor pairs, so
+- **Document the getter, `@private` the setter.** _(enforced)_ jsdoc has no notion of accessor pairs, so
   documenting both publishes the property twice, with two elements sharing one HTML id. **`@ignore`
   does not work here**, though it reads as if it should: jsdoc 4 and clean-jsdoc-theme v5 accept the
   tag and publish the member regardless. Every setter in the library carried `@ignore`, and eleven
   duplicate ids were live on the published site until this check caught them.
-- **`opts.basePath` must match the sub-path the site is deployed under** (`/phyx.js`). *(enforced)* Pages are
+- **`opts.basePath` must match the sub-path the site is deployed under** (`/phyx.js`). _(enforced)_ Pages are
   served from clean URLs and links are root-relative, so a wrong `basePath` 404s every link and
   asset.
 - **`plugins/markdown` is required** — jsdoc uses it to render Markdown in doc comments before the
   theme sees them, and the theme refuses to build without it.
 - **The build empties its destination, so never put source files in `site/`.** Anything already
-  there is deleted at the start of every build. The output directory is deliberately *not* called
+  there is deleted at the start of every build. The output directory is deliberately _not_ called
   `docs/`: clean-jsdoc-theme's own documentation uses `"docs": "./docs"` as the example path for
   hand-written prose pages, so pointing `opts.docs` at a directory called `docs/` the conventional
   way would have silently deleted those files on the next build.
@@ -247,4 +247,5 @@ Most of these are silent — the build still succeeds, the page just comes out w
   is on, so an unrecognized option fails the build instead of being ignored.
 
   [JSDoc]: https://jsdoc.app/
+
   [clean-jsdoc-theme]: https://github.com/ankitskvmdam/clean-jsdoc-theme

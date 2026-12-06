@@ -29,6 +29,7 @@ phyx.js should be cited by citing our publication documenting the Phyx format an
 > Phyloreference Exchange Format (Phyx) PeerJ 10:e12618 [doi:10.7717/peerj.12618](https://doi.org/10.7717/peerj.12618)
 
 ## Funding
+
 Funded by the US National Science Foundation through collaborative grants [DBI-1458484]
 and [DBI-1458604]. See [Funding] for details.
 

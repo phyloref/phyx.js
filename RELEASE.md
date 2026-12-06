@@ -8,15 +8,34 @@ Create a branch named `release-phyx.js-vX.Y.Z` and open a PR against `master`.
 
 In the PR:
 
-1. **Update `CHANGELOG.md`** — move items from `[Unreleased]` into a new `[X.Y.Z] - YYYY-MM-DD` section.
-2. **Bump the version in `package.json`** to the final release version `X.Y.Z` (not an alpha) before merging.
+1. **Upgrade all packages**, so the release ships without the alerts Dependabot has open against the lockfile.
+   Do this first: it can change the documentation build and the code, and those changes belong in the
+   changelog.
+
+   ```bash
+   npm update                    # every package, in the lockfile only
+   npm update --save $(node -p "Object.keys(require('./package.json').devDependencies).join(' ')")
+   ```
+
+   The second command also raises the ranges in `devDependencies`. Leave the ranges in `dependencies` alone:
+   they are what a project that installs phyx.js must satisfy, so raising one forces it onto a newer version,
+   or makes npm install a second copy beside its own, for no reason. Raise one only when an advisory or a
+   feature phyx.js needs calls for it, as GHSA-r5fr-rjxr-66jc did for lodash `^4.18.1`. Then raise anything
+   pinned exactly (`npm outdated` lists it, as Biome is) and run `npm audit`. A vulnerable package that only
+   arrives through another, which won't accept the patched version, needs an `overrides` entry; `AGENTS.md`
+   lists the ones in place and when each can go. Then `npm test`, since a new Biome can bring new formatting
+   rules. Do this in its own commit, or in a separate PR merged first if it needs code changes, and add an
+   `[Unreleased]` line to `CHANGELOG.md` for it. Dependabot closes its own PRs once their packages are up to
+   date on `master`.
+2. **Update `CHANGELOG.md`** — move items from `[Unreleased]` into a new `[X.Y.Z] - YYYY-MM-DD` section.
+3. **Bump the version in `package.json`** to the final release version `X.Y.Z` (not an alpha) before merging.
    The documentation footer takes its version from the release tag, not from here, so the published site
    won't show a missed bump.
-3. **Publish a new context version if `context/development` has changed** since the newest published
+4. **Publish a new context version if `context/development` has changed** since the newest published
    version, even if only its `schema.json` did, and point `PHYX_CONTEXT_JSON` in `src/utils/owlterms.js` at
    it. [context/README.md](context/README.md) says how. Both go in this release: the steps below deploy the
    new context before publishing the npm package that names it, so no follow-up release is needed.
-4. **Check that the documentation still builds** — run `npm run docs`. Do not commit `site/`: it is generated output, and publishing the release triggers the workflow that regenerates and deploys it (see step 3 below).
+5. **Check that the documentation still builds** — run `npm run docs`. Do not commit `site/`: it is generated output, and publishing the release triggers the workflow that regenerates and deploys it (see [section 3](#3-tag-and-release-on-github)).
 
 Get the PR reviewed and approved. Just before merging, check that the release date in `CHANGELOG.md`, and in
 [context/README.md](context/README.md)'s table if this release publishes a context, is the day you are
