@@ -85,8 +85,15 @@ package emits JSON-LD whose `@context` is that IRI, so publishing first would sh
 can't be expanded until the site caught up. That is why npm comes after the GitHub release, and why a new
 context version and the constant that points at it can go out in the same release.
 
+Publish from a clean checkout of the tag, not your working copy: `package.json` has no `files` list, so npm
+packs every file that `.gitignore` doesn't exclude, untracked scratch directories included. Read the file
+list that `--dry-run` prints before publishing for real.
+
 ```bash
+git worktree add ../phyx.js-vX.Y.Z vX.Y.Z && cd ../phyx.js-vX.Y.Z
+npm publish --dry-run          # check the file list and the package size
 npm publish --access public
+cd - && git worktree remove ../phyx.js-vX.Y.Z
 ```
 
 Verify the new version appears at https://www.npmjs.com/package/@phyloref/phyx.
