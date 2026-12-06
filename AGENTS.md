@@ -113,6 +113,10 @@ PHYX JSON file
 ### Tooling
 
 - **Linter/formatter**: [Biomejs](https://biomejs.dev/) (`biome.json`) — enforces single quotes and other style rules, with overrides that disable formatting/linting for test files. Biome formats Markdown too (from 2.6), so `npm test` fails on an unformatted `.md` file; `npx biome check --write` fixes it. Markdown that nbconvert generates from a notebook (`tutorials/*.md` other than the README) is excluded, since the next `make` would undo any formatting. **`.mjs` is not in `includes` at all**, so every `.mjs` file is silently unlinted and unformatted — including `bin/phyx2owl.mjs`, which we ship as a binary. `npx biome check <file>` reports a path it skipped under "These paths were provided but ignored", which is the way to tell an unlinted file from a clean one.
+- **`overrides` in `package.json`** forces mocha onto glob ^14.0.6 and minimatch ^11.0.8, the first
+  versions without the advisories Dependabot reports against them. mocha 12.0.3 still asks for glob 13
+  and minimatch 10, but its tests pass on the newer ones. Once a mocha release depends on the patched
+  versions itself, delete the override and check that `npm audit` stays clean.
 - **CI**: GitHub Actions, Node 22/24/26 with Java from `.java-version`, runs `npm test` (includes lint)
 
 ## Docs
