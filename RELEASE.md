@@ -85,9 +85,11 @@ package emits JSON-LD whose `@context` is that IRI, so publishing first would sh
 can't be expanded until the site caught up. That is why npm comes after the GitHub release, and why a new
 context version and the constant that points at it can go out in the same release.
 
-Publish from a clean checkout of the tag, not your working copy: `package.json` has no `files` list, so npm
-packs every file that `.gitignore` doesn't exclude, untracked scratch directories included. Read the file
-list that `--dry-run` prints before publishing for real.
+Publish from a clean checkout of the tag, not your working copy. The `files` list in `package.json` limits the
+package to `src/`, `bin/`, `context/` and a few top-level files, but npm still packs any untracked file inside
+those directories. Read the file list that `--dry-run` prints before publishing for real; it should hold the
+files `git ls-files src bin context` lists, plus `CHANGELOG.md`, `CITATION.cff`, `LICENSE`, `README.md` and
+`package.json`.
 
 ```bash
 git worktree add ../phyx.js-vX.Y.Z vX.Y.Z && cd ../phyx.js-vX.Y.Z
