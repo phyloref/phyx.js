@@ -23,6 +23,13 @@
     "phyx2owl": "bin/phyx2owl.mjs",
     "resolve": "bin/resolve.mjs"
   },
+  "files": [
+    "src/",
+    "bin/",
+    "context/",
+    "CHANGELOG.md",
+    "CITATION.cff"
+  ],
   "scripts": {
     "predocs": "node tutorials/build.mjs",
     "docs": "jsdoc --configure jsdoc.config.js",
