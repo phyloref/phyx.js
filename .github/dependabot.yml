@@ -1,0 +1,33 @@
+# Dependabot configuration.
+#
+# Routine upgrades happen in each release PR (RELEASE.md, step 1.5), so Dependabot opens no
+# version-update PRs: `open-pull-requests-limit: 0` turns those off while leaving security
+# updates on. What this file changes is how security updates arrive. Without it, Dependabot opens
+# one PR per vulnerable package; by the v1.3.0 release that was five PRs for one `npm update`.
+# The groups below put each ecosystem's security updates in a single PR instead.
+#
+# Delete the limit to have Dependabot propose version updates too; the groups would then need
+# `applies-to: version-updates` entries as well.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      npm-security-updates:
+        applies-to: security-updates
+        patterns:
+          - '*'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      actions-security-updates:
+        applies-to: security-updates
+        patterns:
+          - '*'
