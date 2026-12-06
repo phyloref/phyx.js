@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog] and this project adheres to [Semantic 
 
 ## [Unreleased]
 
-## [1.3.0] - 2026-11-25
+## [1.3.0] - 2026-12-06
 This release removes public `PhylorefWrapper` methods (PR #198) without a major version bump: no known consumer of phyx.js used them, and v2.0.0 is reserved for a major revision of the library.
 
 - PR #199: Added `PhylorefWrapper.deprecated`, a getter and setter backed by `owl:deprecated`, so a phyloreference its curators no longer stand behind can be marked as such and the annotation survives conversion to OWL. The JSON Schema now allows `owl:deprecated` on phylorefs.
