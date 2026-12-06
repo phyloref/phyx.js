@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog] and this project adheres to [Semantic 
 
 ## [Unreleased]
 
+- PR #203: Upgraded all packages, including Biome 2.6, which now formats Markdown too, and overrode mocha's glob and minimatch to patched versions, clearing every open Dependabot alert. phyx.js now requires lodash 4.18.1 or later, since 4.17.23 is affected by GHSA-r5fr-rjxr-66jc and GHSA-f23m-r3pf-42rh. `RELEASE.md` now upgrades all packages at the start of every release, raising the ranges in `dependencies` only when an advisory or a needed feature calls for it.
+
 ## [1.3.0] - 2026-12-06
 
 This release removes public `PhylorefWrapper` methods (PR #198) without a major version bump: no known consumer of phyx.js used them, and v2.0.0 is reserved for a major revision of the library.
