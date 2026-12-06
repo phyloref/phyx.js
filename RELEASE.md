@@ -17,6 +17,13 @@ In the PR:
    it. [context/README.md](context/README.md) says how. Both go in this release: the steps below deploy the
    new context before publishing the npm package that names it, so no follow-up release is needed.
 4. **Check that the documentation still builds** — run `npm run docs`. Do not commit `site/`: it is generated output, and publishing the release triggers the workflow that regenerates and deploys it (see step 3 below).
+5. **Upgrade all packages**, so the release ships without the alerts Dependabot has open against the lockfile:
+   `npm update --save`, then raise anything pinned exactly (`npm outdated` lists it, as Biome is) and run
+   `npm audit`. A vulnerable package that only arrives through another, which won't accept the patched
+   version, needs an `overrides` entry; `AGENTS.md` lists the ones in place and when each can go. Then
+   `npm test`, since a new Biome can bring new formatting rules. Do this in its own commit, or in a separate
+   PR merged first if it needs code changes. Dependabot closes its own PRs once their packages are up to date
+   on `master`.
 
 Get the PR reviewed and approved. Just before merging, check that the release date in `CHANGELOG.md`, and in
 [context/README.md](context/README.md)'s table if this release publishes a context, is the day you are
