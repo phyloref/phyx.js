@@ -82,6 +82,17 @@ function anchorsIn(markdown) {
   return anchors;
 }
 
+/**
+ * A document with its fenced code blocks and inline code spans blanked out. Brackets in code are
+ * not links -- `d["metadata"]["version"]` in a shell snippet looks exactly like a `[text][label]`
+ * reference -- so the reference-link checks below read only the prose.
+ */
+function withoutCode(markdown) {
+  return markdown
+    .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[^\n]*$/gm, '')
+    .replace(/(`+)[^`\n][\s\S]*?\1/g, '');
+}
+
 /** Every link target in a document: inline `[x](y)` plus reference definitions `[x]: y`. */
 function linkTargets(markdown) {
   return [
@@ -162,7 +173,7 @@ describe('Documentation prose', function () {
           [...markdown.matchAll(/^\s*\[([^\]^]+)\]:/gm)].map(m => m[1].toLowerCase()),
         );
 
-        for (const [, text, label] of markdown.matchAll(/\[([^\]^]+)\]\[([^\]]*)\]/g)) {
+        for (const [, text, label] of withoutCode(markdown).matchAll(/\[([^\]^]+)\]\[([^\]]*)\]/g)) {
           const wanted = (label || text).toLowerCase();
           expect(defined, `${file}: undefined reference [${wanted}]`).to.include(wanted);
         }
