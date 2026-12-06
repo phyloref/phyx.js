@@ -23,7 +23,8 @@ In the PR:
    version, needs an `overrides` entry; `AGENTS.md` lists the ones in place and when each can go. Then
    `npm test`, since a new Biome can bring new formatting rules. Do this in its own commit, or in a separate
    PR merged first if it needs code changes. Dependabot closes its own PRs once their packages are up to date
-   on `master`.
+   on `master`. It opens only security-update PRs, one per ecosystem, because this step does the routine
+   upgrades; [`.github/dependabot.yml`](.github/dependabot.yml) says how to change that.
 
 Get the PR reviewed and approved. Just before merging, check that the release date in `CHANGELOG.md`, and in
 [context/README.md](context/README.md)'s table if this release publishes a context, is the day you are
