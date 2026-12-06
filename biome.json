@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -7,7 +7,15 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**/*.js", "**/*.json", "**/*.md", "!site", "!context"]
+    "includes": [
+      "**/*.js",
+      "**/*.json",
+      "**/*.md",
+      "!site",
+      "!context",
+      "!tutorials/*.md",
+      "tutorials/README.md"
+    ]
   },
   "formatter": {
     "enabled": true,

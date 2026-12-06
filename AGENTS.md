@@ -36,18 +36,18 @@ npm run docs
 
 All classes are exported from `src/index.js`. Each wraps a corresponding JSON object from a PHYX file:
 
-| Wrapper | Purpose |
-|---|---|
-| `PhyxWrapper` | Top-level Phyx document; converts to JSON-LD, N-Quads, or normalized form |
-| `PhylorefWrapper` | Individual phyloreference; manages specifiers, status, OWL restrictions |
-| `PhylogenyWrapper` | Phylogeny tree; parses Newick strings, extracts taxonomic units from node labels |
-| `TaxonomicUnitWrapper` | Base for specimens and taxon concepts; extracts units from arbitrary strings |
-| `TaxonConceptWrapper` | Taxon concept with nomenclatural code, taxonomic name and name components, and an optional citation |
-| `TaxonNameWrapper` | Parses scientific names (uninomial/binomial/trinomial) by nomenclatural code |
-| `SpecimenWrapper` | Specimen with occurrenceID, collection, and catalog number |
-| `CitationWrapper` | Bibliographic citation with authors and publication details |
-| `TaxonomicUnitMatcher` | (`src/matchers/`) Provides an algorithm for matching two taxonomic units. |
-| `PhyxCacheManager` | (`src/utils/`) Caches computed values across the library |
+| Wrapper                | Purpose                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| `PhyxWrapper`          | Top-level Phyx document; converts to JSON-LD, N-Quads, or normalized form                           |
+| `PhylorefWrapper`      | Individual phyloreference; manages specifiers, status, OWL restrictions                             |
+| `PhylogenyWrapper`     | Phylogeny tree; parses Newick strings, extracts taxonomic units from node labels                    |
+| `TaxonomicUnitWrapper` | Base for specimens and taxon concepts; extracts units from arbitrary strings                        |
+| `TaxonConceptWrapper`  | Taxon concept with nomenclatural code, taxonomic name and name components, and an optional citation |
+| `TaxonNameWrapper`     | Parses scientific names (uninomial/binomial/trinomial) by nomenclatural code                        |
+| `SpecimenWrapper`      | Specimen with occurrenceID, collection, and catalog number                                          |
+| `CitationWrapper`      | Bibliographic citation with authors and publication details                                         |
+| `TaxonomicUnitMatcher` | (`src/matchers/`) Provides an algorithm for matching two taxonomic units.                           |
+| `PhyxCacheManager`     | (`src/utils/`) Caches computed values across the library                                            |
 
 **Key utility:** `src/utils/owlterms.js` — canonical IRIs for OWL/RDF/CDAO/TDWG ontology terms used throughout.
 
@@ -73,7 +73,7 @@ PHYX JSON file
 - `test/examples/correct/` contains fixture PHYX files with expected outputs used by `test/examples.js`
 - `test/context.js` validates every JSON-LD context and JSON Schema in `context/`, published versions included. The
   v0.1.0 and v0.2.0 contexts can't be processed by the `jsonld` library, and since published versions never change,
-  the test asserts they *keep* failing rather than skipping them.
+  the test asserts they _keep_ failing rather than skipping them.
 - `test/jphyloref.js` downloads the JPhyloRef JAR and runs it with `java`; without a working
   Java, every JPhyloRef test fails rather than being skipped. `.java-version` sets the version
   for both jenv and CI (`actions/setup-java` reads it), so change it there.
@@ -93,7 +93,7 @@ PHYX JSON file
   itself is gone. That is not hypothetical — it is what happened on 2026-09-16. The canary is the
   only signal for this; the test suite is not.
 - **If that `curl` returns 200 but the test fails on Node 26**, `jsonld`'s undici has fallen
-  behind Node's bundled one again. That breaks *every* `fetch` with `invalid onError method`, so
+  behind Node's bundled one again. That breaks _every_ `fetch` with `invalid onError method`, so
   it surfaces as a `jsonld.InvalidUrl` on the remote `@context` and looks exactly like the site
   being down. `@digitalbazaar/http-client` 4.4.0 (undici ^6.28) fixed it, and older versions
   fail — see [issue #180](https://github.com/phyloref/phyx.js/issues/180).
@@ -112,7 +112,7 @@ PHYX JSON file
 
 ### Tooling
 
-- **Linter/formatter**: [Biomejs](https://biomejs.dev/) (`biome.json`) — enforces single quotes and other style rules, with overrides that disable formatting/linting for test files. `includes` also lists `**/*.md`, but Biome doesn't process Markdown yet and reports it as ignored, so prose is unchecked. **`.mjs` is not in `includes` at all**, so every `.mjs` file is silently unlinted and unformatted — including `bin/phyx2owl.mjs`, which we ship as a binary. `npx biome check <file>` reports a path it skipped under "These paths were provided but ignored", which is the way to tell an unlinted file from a clean one.
+- **Linter/formatter**: [Biomejs](https://biomejs.dev/) (`biome.json`) — enforces single quotes and other style rules, with overrides that disable formatting/linting for test files. Biome formats Markdown too (from 2.6), so `npm test` fails on an unformatted `.md` file; `npx biome check --write` fixes it. Markdown that nbconvert generates from a notebook (`tutorials/*.md` other than the README) is excluded, since the next `make` would undo any formatting. **`.mjs` is not in `includes` at all**, so every `.mjs` file is silently unlinted and unformatted — including `bin/phyx2owl.mjs`, which we ship as a binary. `npx biome check <file>` reports a path it skipped under "These paths were provided but ignored", which is the way to tell an unlinted file from a clean one.
 - **CI**: GitHub Actions, Node 22/24/26 with Java from `.java-version`, runs `npm test` (includes lint)
 
 ## Docs
