@@ -82,11 +82,24 @@ function anchorsIn(markdown) {
   return anchors;
 }
 
-/** Every link target in a document: inline `[x](y)` plus reference definitions `[x]: y`. */
+/**
+ * A document with its fenced code blocks and inline code spans blanked out. Brackets in code are
+ * not links -- `d["metadata"]["version"]` in a shell snippet looks exactly like a `[text][label]`
+ * reference, and `[x](y)` in a snippet looks like a link to `y` -- so the link checks below read
+ * only the prose.
+ */
+function withoutCode(markdown) {
+  return markdown
+    .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[^\n]*$/gm, '')
+    .replace(/(`+)[^`\n][\s\S]*?\1/g, '');
+}
+
+/** Every link target in a document's prose: inline `[x](y)` plus reference definitions `[x]: y`. */
 function linkTargets(markdown) {
+  const prose = withoutCode(markdown);
   return [
-    ...[...markdown.matchAll(/\[[^\]]*\]\(<?([^)>\s]+)/g)].map(m => m[1]),
-    ...[...markdown.matchAll(/^\s*\[[^\]^]+\]:\s*<?(\S+?)>?\s*$/gm)].map(m => m[1]),
+    ...[...prose.matchAll(/\[[^\]]*\]\(<?([^)>\s]+)/g)].map(m => m[1]),
+    ...[...prose.matchAll(/^\s*\[[^\]^]+\]:\s*<?(\S+?)>?\s*$/gm)].map(m => m[1]),
   ];
 }
 
@@ -144,8 +157,9 @@ describe('Documentation prose', function () {
        * half of a pair leaves the definition orphaned, which is unambiguous.
        */
       it('should use every reference-style link definition it declares', function () {
-        const definitions = [...markdown.matchAll(/^\s*\[([^\]^]+)\]:/gm)].map(m => m[1]);
-        const body = markdown.replace(/^\s*\[[^\]^]+\]:.*$/gm, '');
+        const prose = withoutCode(markdown);
+        const definitions = [...prose.matchAll(/^\s*\[([^\]^]+)\]:/gm)].map(m => m[1]);
+        const body = prose.replace(/^\s*\[[^\]^]+\]:.*$/gm, '');
 
         for (const label of definitions) {
           const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -162,7 +176,7 @@ describe('Documentation prose', function () {
           [...markdown.matchAll(/^\s*\[([^\]^]+)\]:/gm)].map(m => m[1].toLowerCase()),
         );
 
-        for (const [, text, label] of markdown.matchAll(/\[([^\]^]+)\]\[([^\]]*)\]/g)) {
+        for (const [, text, label] of withoutCode(markdown).matchAll(/\[([^\]^]+)\]\[([^\]]*)\]/g)) {
           const wanted = (label || text).toLowerCase();
           expect(defined, `${file}: undefined reference [${wanted}]`).to.include(wanted);
         }

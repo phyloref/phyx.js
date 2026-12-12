@@ -106,6 +106,9 @@ PHYX JSON file
 - **Don't `git add -A`.** A generated directory ignored on one branch may not be ignored on
   another — `tutorials/build/`, `site/` and the editor files now in `.gitignore` have all been
   swept into a commit this way. Stage explicit paths.
+- **Releases follow [RELEASE.md](RELEASE.md)**, in its order: npm comes after the GitHub release has
+  deployed the docs site. An agent can run every step but `npm publish`, which needs a person to
+  approve it in a browser signed in to npm.
 - **Run `npm ci` after switching branches** if their dependency sets differ; a stale
   `node_modules` shows up as confusing lint and build failures rather than as an obvious
   version mismatch.

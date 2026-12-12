@@ -20,7 +20,9 @@ In the PR:
 
 Get the PR reviewed and approved. Just before merging, check that the release date in `CHANGELOG.md`, and in
 [context/README.md](context/README.md)'s table if this release publishes a context, is the day you are
-merging: both are written when the PR is opened, and a published context's date can't be corrected later.
+merging, in UTC (`date -u +%F`): both are written when the PR is opened, and a published context's date
+can't be corrected later. UTC because that is the date GitHub and Zenodo stamp on the release, and in the
+evening in the Americas it is already the next day.
 Then merge it, and carry on with the steps below straight away: if the PR
 moved `PHYX_CONTEXT_JSON`, master names a context the site does not serve until step 3 deploys it, and the
 daily site canary fails in the meantime.
@@ -50,7 +52,18 @@ git tag vX.Y.Z
 git push origin vX.Y.Z
 ```
 
-Then create a GitHub release for the tag (via the GitHub UI or `gh release create vX.Y.Z`).
+Then create a GitHub release for the tag, with the version's `CHANGELOG.md` section as its notes. The section
+uses reference-style links whose definitions sit at the bottom of the changelog, so copy the ones it uses
+too, or they show up as bracketed text:
+
+```bash
+V=X.Y.Z; PREV=vW.W.W   # PREV: the previous release's tag
+awk -v v="$V" 'index($0, "## [" v "]") == 1 {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+grep -oE '\[[^]]+\]' notes.md | sort -u \
+  | while read -r ref; do grep -F "  $ref: " CHANGELOG.md; done | sed 's/^ *//' >> notes.md
+printf '\n**Full Changelog**: https://github.com/phyloref/phyx.js/compare/%s...v%s\n' "$PREV" "$V" >> notes.md
+gh release create "v$V" --verify-tag --title "phyx.js v$V" --notes-file notes.md
+```
 
 Publishing the release triggers the `docs.yml` workflow, which regenerates and deploys docs to GitHub Pages.
 Check first that the `github-pages` environment still lists a `v*` tag policy — the release run's ref is the
@@ -96,11 +109,32 @@ npm publish --access public
 cd - && git worktree remove ../phyx.js-vX.Y.Z
 ```
 
-Verify the new version appears at https://www.npmjs.com/package/@phyloref/phyx.
+The npm account needs two-factor authentication to publish. `npm publish` prints a URL to approve the publish
+in a browser, so someone has to be at a browser signed in to npm: an agent can run every other step here,
+but should hand this one to a person. Run without a terminal, it exits with `EOTP` and the URL instead of
+waiting; run it again in a terminal, or pass a code from an authenticator app with `--otp=<code>`.
+
+After approving, npm says the package "is being processed and may take a few minutes to become available".
+It means it: v1.3.0 took about three minutes to appear, and until then `npm view` reports the previous
+version. Wait rather than publishing again:
+
+```bash
+npm view @phyloref/phyx@X.Y.Z version dist.fileCount dist.unpackedSize   # E404 until it's processed
+```
 
 ## 5. Confirm the Zenodo deposit
 
-The GitHub release triggers an automatic Zenodo deposit. Check that a new versioned DOI has been minted at https://zenodo.org (search for "phyx.js").
+The GitHub release triggers an automatic Zenodo deposit, which for v1.3.0 appeared within seconds. The
+concept record redirects to the newest version, so this prints the new version and its DOI:
+
+```bash
+# must print vX.Y.Z and a DOI other than the one in CITATION.cff
+curl -sL https://zenodo.org/api/records/5576556 \
+  | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["metadata"]["version"], d["doi"])'
+```
+
+If it still prints the previous version after a few minutes, check the hook (step 2) and the release's
+entry at <https://zenodo.org/account/settings/github/>.
 
 ## 6. Update `CITATION.cff`
 
@@ -111,4 +145,5 @@ Once the Zenodo DOI is available, update `CITATION.cff`:
 - The versioned DOI identifier (`identifiers[1].value`): the new Zenodo DOI
 - Leave the concept DOI (`10.5281/zenodo.5576556`) unchanged — it always resolves to the latest version.
 
-Commit and push this change directly to `master` (or as a follow-up PR).
+Make this change in a follow-up PR. It can't go straight to `master`: a ruleset requires every change to
+the default branch to come through a pull request, and nobody can bypass it.
